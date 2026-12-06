@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AIMxCHEATS | Premium Store</title>
+    <!-- FAVICON PNG -->
+    <link rel="icon" type="image/png" href="Logo.png" />
+
+    <!-- FIREBASE SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="antialiased overflow-x-hidden relative">
+    <!-- TOAST CONTAINER (LIQUID GLASS NOTIF) -->
+    <div
+      id="toast-container"
+      class="fixed top-6 right-6 z-[9999] flex flex-col gap-3 pointer-events-none"
+    ></div>
+
+    <!-- LOGOUT CONFIRMATION MODAL (LIQUID GLASS) -->
+    <div
+      id="logout-modal"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[200] hidden items-center justify-center p-4"
+    >
+      <div
+        class="bg-[#121212]/80 backdrop-blur-xl border border-gray-700/50 rounded-3xl p-6 w-full max-w-sm shadow-2xl relative overflow-hidden transform scale-100 transition-transform"
+      >
+        <div
+          class="absolute -top-10 -right-10 w-32 h-32 bg-red-500 opacity-10 blur-2xl rounded-full"
+        ></div>
+        <div
+          class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-4"
+        >
+          <svg
+            class="w-5 h-5 text-red-500"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            ></path>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold mb-2 text-white">Konfirmasi Keluar</h3>
+        <p class="text-sm text-gray-400 mb-6 leading-relaxed">
+          Yakin mau keluar dari akun ini? Kamu harus masuk kembali untuk melihat
+          katalog.
+        </p>
+        <div class="flex gap-3">
+          <button
+            onclick="closeLogoutModal()"
+            class="flex-1 bg-white/5 border border-gray-700 text-white py-2.5 rounded-xl font-bold hover:bg-white/10 transition"
+          >
+            Batal
+          </button>
+          <button
+            onclick="confirmLogout()"
+            class="flex-1 bg-red-500 text-white py-2.5 rounded-xl font-bold hover:bg-red-600 transition shadow-[0_0_15px_rgba(239,68,68,0.3)]"
+          >
+            Ya, Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOM CURSOR DIVS -->
+    <div id="custom-cursor"></div>
+    <div id="custom-cursor-dot"></div>
+
+    <!-- AUTH OVERLAY (LOGIN GOOGLE) -->
+    <div
+      id="auth-screen"
+      class="fixed inset-0 z-[100] bg-[#0a0a0a] hidden flex-col md:flex-row items-center justify-center p-6 md:p-12 overflow-y-auto"
+    >
+      <div
+        class="w-full md:w-1/2 max-w-xl mb-12 md:mb-0 md:pr-12 text-center md:text-left"
+      >
+        <p
+          class="text-xs tracking-widest text-gray-500 mb-4 uppercase font-bold"
+        >
+          Selamat datang di AIMxCHEATS
+        </p>
+        <h1 class="text-4xl md:text-6xl font-black leading-tight mb-6">
+          Pilihan terbaikmu,<br />dimulai di
+          <span class="text-black-500">sini.</span>
+        </h1>
+        <p class="text-gray-400 text-lg mb-8 leading-relaxed">
+          Masuk untuk menjelajahi koleksi produk, memilih paket, dan melanjutkan
+          ke layanan AIMxCHEATS.
+        </p>
+        <hr class="border-gray-800 mb-6" />
+        <div
+          class="flex gap-6 justify-center md:justify-start text-sm text-gray-500"
+        >
+          <span class="flex items-center gap-2">
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              ></path>
+            </svg>
+            PC & Android
+          </span>
+          <span class="flex items-center gap-2">
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+              ></path>
+            </svg>
+            Panduan penggunaan
+          </span>
+        </div>
+      </div>
+      <div class="w-full md:w-1/2 max-w-md">
+        <div
+          class="bg-[#121212] border border-gray-800 rounded-3xl p-8 shadow-2xl relative overflow-hidden"
+        >
+          <div
+            class="absolute -top-20 -right-20 w-40 h-40 bg-red-500 opacity-5 blur-3xl rounded-full"
+          ></div>
+          <div
+            class="w-12 h-12 bg-[#1a1a1a] border border-gray-700 rounded-xl flex items-center justify-center mb-6"
+          >
+            <svg
+              class="w-6 h-6 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+              ></path>
+            </svg>
+          </div>
+          <h2 class="text-2xl font-bold mb-3">Satu akun. Mulai jelajahi.</h2>
+          <p class="text-sm text-gray-400 mb-8 leading-relaxed">
+            Gunakan akun Google untuk melanjutkan. Setelah terverifikasi, kamu
+            akan diarahkan ke katalog produk.
+          </p>
+          <button
+            onclick="signInWithGoogle()"
+            id="btn-google-login"
+            class="w-full bg-white text-black font-bold py-4 rounded-xl flex items-center justify-center gap-3 hover:bg-gray-200 transition"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24">
+              <path
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                fill="#4285F4"
+              />
+              <path
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                fill="#34A853"
+              />
+              <path
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                fill="#FBBC05"
+              />
+              <path
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                fill="#EA4335"
+              />
+            </svg>
+            Masuk dengan Google
+          </button>
+          <hr class="border-gray-800 my-6" />
+          <div class="flex gap-3 items-start text-xs text-gray-500">
+            <svg
+              class="w-4 h-4 mt-0.5 flex-shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+              ></path>
+            </svg>
+            <div>
+              <p class="font-bold text-gray-300 mb-1">
+                Verifikasi melalui Firebase
+              </p>
+              <p class="leading-relaxed">
+                Pilih akun pada jendela Google yang muncul untuk menyelesaikan
+                proses masuk.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="fixed w-full top-0 z-40 border-b border-gray-800 glass">
+      <div
+        class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center"
+      >
+        <div class="flex items-center gap-3 cursor-pointer">
+          <img
+            src="Logo.png"
+            alt="AIMxCHEATS Logo"
+            class="w-8 h-8 object-contain"
+          />
+          <span class="text-xl font-black tracking-tighter">AIMxCHEATS</span>
+        </div>
+        <div class="hidden md:flex flex-1 max-w-md mx-8 relative">
+          <svg
+            class="w-5 h-5 absolute left-3 top-2.5 text-gray-500"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            ></path>
+          </svg>
+          <input
+            type="text"
+            placeholder="Cari produk"
+            class="w-full bg-[#121212] border border-gray-800 text-sm rounded-full py-2 pl-10 pr-4 focus:outline-none focus:border-gray-500 transition"
+          />
+        </div>
+        <div class="flex items-center gap-4">
+          <span
+            id="nav-user-info"
+            class="text-sm font-semibold text-green-400 hidden"
+          ></span>
+          <button
+            id="nav-logout-btn"
+            onclick="openLogoutModal()"
+            class="text-sm font-semibold text-red-400 hover:text-red-300 transition hidden"
+          >
+            Keluar
+          </button>
+          <button
+            onclick="toggleCart()"
+            class="flex items-center gap-2 bg-[#121212] border border-gray-700 px-4 py-2 rounded-full hover:bg-gray-800 transition"
+          >
+            <svg
+              class="w-4 h-4 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+              ></path>
+            </svg>
+            <span class="text-sm font-semibold">Keranjang</span>
+            <span
+              id="cart-count"
+              class="bg-white text-black text-xs font-black rounded-full w-5 h-5 flex items-center justify-center ml-1"
+              >0</span
+            >
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header
+      class="pt-40 pb-20 px-6 max-w-7xl mx-auto border-b border-gray-800 relative"
+    >
+      <div class="max-w-4xl">
+        <!-- BAGIAN INI YANG GUE UBAH JADI SANGAT BESAR -->
+        <h1
+          class="text-6xl md:text-8xl lg:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-500 mb-8 tracking-tighter"
+        >
+          AIMxCHEATS
+        </h1>
+        <p
+          class="text-xl md:text-2xl text-gray-300 mb-6 max-w-2xl leading-relaxed"
+        >
+          Pilih produk, masukkan ke keranjang, lalu kirim pesanan ke admin lewat
+          Discord atau WhatsApp.
+        </p>
+        <div class="border-l-2 border-gray-700 pl-4 mb-10 max-w-2xl">
+          <p class="text-sm text-gray-500">
+            Kebutuhan pc yang bisa bikin bermain lebih gampang. Temukan paket
+            yang pas untuk perangkat dan gaya bermainmu.
+          </p>
+        </div>
+        <div class="flex gap-4">
+          <a
+            href="#katalog"
+            class="bg-white text-black px-8 py-3 rounded-full font-bold hover:bg-gray-200 transition"
+            >Lihat katalog</a
+          >
+          <a
+            href="#cara"
+            class="bg-transparent border border-gray-600 text-white px-8 py-3 rounded-full font-bold hover:bg-gray-800 transition"
+            >Cara memesan</a
+          >
+        </div>
+      </div>
+      <div
+        class="absolute right-10 top-1/2 -translate-y-1/2 hidden lg:block opacity-10"
+      >
+        <img src="Logo.png" alt="Big Logo" class="w-64 h-64 object-contain" />
+      </div>
+    </header>
+
+    <!-- KATALOG SECTION -->
+    <section id="katalog" class="py-16 px-6 max-w-7xl mx-auto">
+      <div
+        class="flex flex-col md:flex-row justify-between items-end mb-8 gap-4"
+      >
+        <h2 class="text-4xl font-extrabold">PRODUK</h2>
+        <span id="product-total" class="text-sm text-gray-500">2 produk</span>
+      </div>
+
+      <div
+        class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4"
+      >
+        <div class="flex gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
+          <button
+            onclick="filterProducts('all')"
+            class="filter-btn bg-white text-black px-6 py-2 rounded-full text-sm font-bold whitespace-nowrap"
+            data-filter="all"
+          >
+            Semua
+          </button>
+          <button
+            onclick="filterProducts('AIMBOT')"
+            class="filter-btn bg-[#1a1a1a] border border-gray-700 text-white px-6 py-2 rounded-full text-sm font-bold whitespace-nowrap hover:border-gray-500 transition"
+            data-filter="AIMBOT"
+          >
+            AIMBOT ONLY
+          </button>
+          <button
+            onclick="filterProducts('ESP')"
+            class="filter-btn bg-[#1a1a1a] border border-gray-700 text-white px-6 py-2 rounded-full text-sm font-bold whitespace-nowrap hover:border-gray-500 transition"
+            data-filter="ESP"
+          >
+            ESP ONLY
+          </button>
+          <button
+            onclick="filterProducts('REMOTE PANEL')"
+            class="filter-btn bg-[#1a1a1a] border border-gray-700 text-white px-6 py-2 rounded-full text-sm font-bold whitespace-nowrap hover:border-gray-500 transition"
+            data-filter="REMOTE PANEL"
+          >
+            REMOTE PANEL
+          </button>
+        </div>
+        <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+          <span class="text-sm text-gray-500">Urutkan</span>
+          <select
+            class="bg-[#1a1a1a] border border-gray-700 text-white text-sm rounded-lg px-4 py-2 outline-none custom-select"
+          >
+            <option>Bawaan</option>
+            <option>Harga Terendah</option>
+            <option>Harga Tertinggi</option>
+          </select>
+        </div>
+      </div>
+
+      <div
+        id="product-grid"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      ></div>
+    </section>
+
+    <!-- CARA MEMESAN SECTION -->
+    <section
+      id="cara"
+      class="py-20 px-6 max-w-7xl mx-auto border-t border-gray-800"
+    >
+      <h2 class="text-4xl font-extrabold mb-12">Cara memesan</h2>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div
+          class="bg-[#121212] border border-gray-800 p-6 rounded-xl relative"
+        >
+          <div
+            class="w-8 h-8 rounded-full border border-gray-600 flex items-center justify-center text-sm font-bold text-gray-400 mb-4"
+          >
+            1
+          </div>
+          <h3 class="font-bold text-lg mb-2">Pilih produk.</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Cari atau filter katalog, pilih varian bila ada, lalu tambahkan ke
+            keranjang.
+          </p>
+        </div>
+        <div
+          class="bg-[#121212] border border-gray-800 p-6 rounded-xl relative"
+        >
+          <div
+            class="w-8 h-8 rounded-full border border-gray-600 flex items-center justify-center text-sm font-bold text-gray-400 mb-4"
+          >
+            2
+          </div>
+          <h3 class="font-bold text-lg mb-2">Checkout & Bayar.</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Scan QRIS yang muncul, bayar sesuai total, lalu simpan bukti
+            transfer.
+          </p>
+        </div>
+        <div
+          class="bg-[#121212] border border-gray-800 p-6 rounded-xl relative"
+        >
+          <div
+            class="w-8 h-8 rounded-full border border-gray-600 flex items-center justify-center text-sm font-bold text-gray-400 mb-4"
+          >
+            3
+          </div>
+          <h3 class="font-bold text-lg mb-2">Kirim Pesanan.</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Pilih kirim via Discord (buka ticket & paste) atau WA (otomatis
+            terisi).
+          </p>
+        </div>
+        <div
+          class="bg-[#121212] border border-gray-800 p-6 rounded-xl relative"
+        >
+          <div
+            class="w-8 h-8 rounded-full border border-gray-600 flex items-center justify-center text-sm font-bold text-gray-400 mb-4"
+          >
+            4
+          </div>
+          <h3 class="font-bold text-lg mb-2">Tunggu konfirmasi.</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Admin akan memverifikasi bukti bayar dan mengirim lisensi.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAY CONNECTED SECTION -->
+    <section class="py-12 px-6 max-w-7xl mx-auto">
+      <div
+        class="bg-[#121212] border border-gray-800 rounded-3xl p-8 md:p-12 flex flex-col md:flex-row justify-between items-center gap-8 shadow-xl relative overflow-hidden"
+      >
+        <div
+          class="absolute -bottom-20 -left-20 w-64 h-64 bg-white opacity-5 blur-3xl rounded-full"
+        ></div>
+        <div class="relative z-10 text-center md:text-left">
+          <p
+            class="text-xs tracking-widest text-gray-500 mb-3 flex items-center justify-center md:justify-start gap-3 uppercase font-bold"
+          >
+            <span class="w-8 h-px bg-gray-600 hidden md:block"></span> Stay
+            Connected
+          </p>
+          <h2 class="text-3xl md:text-4xl font-black mb-3">
+            Ada pertanyaan? Kita terhubung.
+          </h2>
+          <p class="text-gray-400">
+            Dapatkan informasi produk dan bantuan dari komunitas.
+          </p>
+        </div>
+        <div
+          class="flex flex-col sm:flex-row gap-4 w-full md:w-auto relative z-10"
+        >
+          <button
+            onclick="contactDiscord()"
+            class="flex-1 md:flex-none bg-white text-black px-8 py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-gray-200 transition"
+          >
+            Discord
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M14 5l7 7m0 0l-7 7m7-7H3"
+              ></path>
+            </svg>
+          </button>
+          <button
+            onclick="contactWhatsApp()"
+            class="flex-1 md:flex-none bg-transparent border border-gray-700 text-white px-8 py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-gray-800 transition"
+          >
+            WhatsApp
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M14 5l7 7m0 0l-7 7m7-7H3"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-gray-800 py-8 px-6 mt-10">
+      <div
+        class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4"
+      >
+        <div class="flex items-center gap-2">
+          <img
+            src="Logo.png"
+            alt="Logo"
+            class="w-5 h-5 object-contain opacity-50"
+          />
+          <span class="text-sm text-gray-500">© 2026 AIMxCHEATS</span>
+        </div>
+        <div class="flex gap-6 text-sm text-gray-500 font-semibold">
+          <a href="#" class="hover:text-white transition">Pusat bantuan</a>
+          <a
+            href="https://wa.me/6282299935034"
+            target="_blank"
+            class="hover:text-white transition flex items-center gap-1"
+            >Hubungi kami
+            <svg
+              class="w-3 h-3"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M14 5l7 7m0 0l-7 7m7-7H3"
+              ></path></svg
+          ></a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- CART SIDEBAR -->
+    <div
+      id="cart-overlay"
+      class="fixed inset-0 bg-black/60 z-40 hidden transition-opacity"
+      onclick="toggleCart()"
+    ></div>
+    <div
+      id="cart-sidebar"
+      class="cart-slide fixed top-0 right-0 h-full w-full max-w-md bg-[#0a0a0a] border-l border-gray-800 z-50 flex flex-col shadow-2xl"
+    >
+      <div
+        class="p-6 border-b border-gray-800 flex justify-between items-center"
+      >
+        <h3 class="text-xl font-bold">Keranjang</h3>
+        <button
+          onclick="toggleCart()"
+          class="text-gray-500 hover:text-white transition"
+        >
+          <svg
+            class="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            ></path>
+          </svg>
+        </button>
+      </div>
+      <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+        <p class="text-center text-gray-500 mt-10">Keranjang masih kosong.</p>
+      </div>
+      <div class="p-6 border-t border-gray-800 bg-[#121212]">
+        <div class="flex justify-between mb-4 font-bold text-lg">
+          <span>Total Harga</span>
+          <span id="cart-total">Rp 0</span>
+        </div>
+        <button
+          onclick="checkout()"
+          class="w-full bg-white text-black py-4 rounded-lg font-black hover:bg-gray-200 transition"
+        >
+          Lanjut ke Pembayaran
+        </button>
+      </div>
+    </div>
+
+    <!-- PAYMENT MODAL -->
+    <div
+      id="payment-modal"
+      class="fixed inset-0 bg-black/90 z-[60] flex items-center justify-center p-4 modal-scale"
+    >
+      <div
+        class="bg-[#121212] border border-gray-800 rounded-2xl w-full max-w-md p-6 relative"
+      >
+        <button
+          onclick="closePaymentModal()"
+          class="absolute top-4 right-4 text-gray-500 hover:text-white"
+        >
+          <svg
+            class="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            ></path>
+          </svg>
+        </button>
+        <h3 class="text-2xl font-black text-center mb-1">Pembayaran</h3>
+        <p class="text-center text-gray-400 text-sm mb-6">
+          Scan QRIS di bawah ini
+        </p>
+        <div
+          class="bg-white p-3 rounded-xl mb-6 mx-auto w-64 h-64 flex items-center justify-center"
+        >
+          <img
+            src="Desain Tanpa Judul (1).jpg"
+            alt="QRIS"
+            class="w-full h-full object-contain"
+          />
+        </div>
+        <div class="bg-[#1a1a1a] border border-gray-700 p-4 rounded-lg mb-6">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-gray-400 text-sm">Total Tagihan</span>
+            <span id="modal-total" class="text-xl font-bold text-white"
+              >Rp 0</span
+            >
+          </div>
+          <p class="text-xs text-gray-500 leading-relaxed">
+            Pastikan nominal transfer <b>sama persis</b> dengan total tagihan.
+            Simpan bukti transfer untuk dikirim ke admin.
+          </p>
+        </div>
+        <div class="space-y-3">
+          <button
+            onclick="sendToDiscord()"
+            class="w-full bg-[#5865F2] text-white py-3 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-[#4752C4] transition"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path
+                d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"
+              />
+            </svg>
+            Kirim via Discord (Ticket)
+          </button>
+          <button
+            onclick="sendToWhatsApp()"
+            class="w-full bg-[#25D366] text-white py-3 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-[#1EBE5D] transition"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path
+                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"
+              />
+            </svg>
+            Kirim via WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

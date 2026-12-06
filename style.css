@@ -1,0 +1,148 @@
+body { 
+    font-family: 'Inter', sans-serif; 
+    background-color: #0a0a0a; 
+    color: #ffffff; 
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 4px; }
+
+.glass { 
+    background: rgba(10, 10, 10, 0.8); 
+    backdrop-filter: blur(12px); 
+}
+
+select.custom-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23FFFFFF%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem top 50%;
+    background-size: 0.65rem auto;
+}
+
+.cart-slide { 
+    transform: translateX(100%); 
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+}
+.cart-slide.open { 
+    transform: translateX(0); 
+}
+
+.modal-scale { 
+    transform: scale(0.95); 
+    opacity: 0; 
+    pointer-events: none; 
+    transition: all 0.3s ease; 
+}
+.modal-scale.active { 
+    transform: scale(1); 
+    opacity: 1; 
+    pointer-events: auto; 
+}
+
+/* --- LIQUID GLASS TOAST --- */
+.toast-glass {
+    background: rgba(20, 20, 20, 0.6);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    color: white;
+    border-radius: 1rem;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 250px;
+    max-width: 400px;
+    pointer-events: auto;
+    animation: slideInRight 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    position: relative;
+    overflow: hidden;
+}
+
+.toast-glass::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+}
+
+.toast-glass.error {
+    border-left: 4px solid #ef4444;
+    background: linear-gradient(90deg, rgba(239, 68, 68, 0.1) 0%, rgba(20, 20, 20, 0.6) 100%);
+    backdrop-filter: blur(16px) saturate(180%);
+}
+
+.toast-glass.success {
+    border-left: 4px solid #22c55e;
+    background: linear-gradient(90deg, rgba(34, 197, 94, 0.1) 0%, rgba(20, 20, 20, 0.6) 100%);
+    backdrop-filter: blur(16px) saturate(180%);
+}
+
+@keyframes slideInRight {
+    from { transform: translateX(120%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideOutRight {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(120%); opacity: 0; }
+}
+
+/* --- CUSTOM CURSOR CSS --- */
+* { cursor: none !important; } 
+
+#custom-cursor {
+    position: fixed;
+    top: 0; left: 0;
+    width: 30px; height: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, background-color 0.2s;
+    mix-blend-mode: difference; 
+}
+
+#custom-cursor-dot {
+    position: fixed;
+    top: 0; left: 0;
+    width: 5px; height: 5px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 100000;
+    transform: translate(-50%, -50%);
+}
+
+#custom-cursor.hovering {
+    width: 50px; height: 50px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border-color: #ffffff;
+}
+
+/* MODERN BUTTON & CART MICRO-INTERACTIONS */
+.btn-add {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn-add:active {
+    transform: scale(0.92) !important; 
+}
+.btn-add.success {
+    background-color: #22c55e !important; 
+    color: white !important;
+    box-shadow: 0 0 15px rgba(34, 197, 94, 0.4); 
+    transform: scale(1.05); 
+}
+
+@keyframes cartPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); background-color: #22c55e; color: white; }
+    100% { transform: scale(1); }
+}
+.cart-pop {
+    animation: cartPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
